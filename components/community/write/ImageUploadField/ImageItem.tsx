@@ -2,6 +2,9 @@ import { WriteImageData } from '@/lib/schemas/writeForm';
 import { cn } from '@/lib/utils/tailwindHelper';
 import { Loader2, RotateCw, X } from 'lucide-react';
 import Image from 'next/image';
+import { useRef, useState } from 'react';
+
+const DRAG_THRESHOLD_PX = 4;
 
 interface ImageItemProps {
   image: WriteImageData;
@@ -19,16 +22,57 @@ const ImageItem = ({
   handleRetry,
 }: ImageItemProps) => {
   const { id, status } = image;
+  const pointerStart = useRef<{ x: number; y: number } | null>(null);
+  const didAttemptDrag = useRef(false);
+  const [isAttemptingDrag, setIsAttemptingDrag] = useState(false);
+
+  const stopDragIndicator = () => {
+    pointerStart.current = null;
+    setIsAttemptingDrag(false);
+  };
 
   return (
     <div className="group relative h-30 w-30 shrink-0">
+      {isAttemptingDrag && (
+        <style>{'html, html * { cursor: not-allowed !important; }'}</style>
+      )}
       {src ? (
         <Image
-          onClick={handleClickImage}
+          draggable={false}
+          onPointerDown={(event) => {
+            didAttemptDrag.current = false;
+            if (event.pointerType === 'mouse' && event.button === 0) {
+              pointerStart.current = { x: event.clientX, y: event.clientY };
+              event.currentTarget.setPointerCapture(event.pointerId);
+            }
+          }}
+          onPointerMove={(event) => {
+            const start = pointerStart.current;
+            if (!start) return;
+            if (!(event.buttons & 1)) {
+              stopDragIndicator();
+              return;
+            }
+
+            const distance = Math.hypot(
+              event.clientX - start.x,
+              event.clientY - start.y
+            );
+            if (distance < DRAG_THRESHOLD_PX) return;
+
+            didAttemptDrag.current = true;
+            setIsAttemptingDrag(true);
+          }}
+          onPointerUp={stopDragIndicator}
+          onLostPointerCapture={stopDragIndicator}
+          onPointerCancel={stopDragIndicator}
+          onClick={() => {
+            if (!didAttemptDrag.current) handleClickImage();
+          }}
           src={src}
           alt={`업로드 이미지 ${id}`}
           className={cn(
-            'rounded-lg object-cover',
+            'cursor-pointer rounded-lg object-cover',
             status === 'uploading' && 'opacity-50'
           )}
           fill
