@@ -5,6 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: SITE_CONFIG.name,
     short_name: SITE_CONFIG.name,
+    description: SITE_CONFIG.description,
     start_url: '/',
     display: 'standalone',
     icons: [
