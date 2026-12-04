@@ -8,7 +8,7 @@ export const SITE_CONFIG = {
   domain: 'https://modusplant.kr',
   defaultImage: '/logo_favicon/og-image-v2.png',
   description:
-    '식집사들의 식물 정보 공유 커뮤니티. 품종, 환경, 성장 기록을 함께 나눕니다.',
+    '식물을 키우는 모든 사람들을 위한 식물 공유 커뮤니티. 서로의 경험을 쌓아 올려요!',
 } as const;
 
 /**
