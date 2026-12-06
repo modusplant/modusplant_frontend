@@ -12,6 +12,9 @@ import { OauthApi } from '@/lib/api/client/oauth';
 import Image from 'next/image';
 import StateMessage from '@/components/_common/stateMessage';
 
+const OAUTH_ERROR_MESSAGE =
+  '현재 소셜 로그인을 이용할 수 없습니다. 나중에 다시 시도해 주세요.';
+
 export const OauthCallback = ({
   provider,
 }: {
@@ -22,8 +25,7 @@ export const OauthCallback = ({
 
   const code = searchParams.get('code');
   const state = searchParams.get('state');
-  const error = searchParams.get('error');
-  const isAccessDenied = error === 'access_denied'; // 사용자가 권한 동의를 거부했는지 여부
+  const hasOAuthError = searchParams.has('error');
 
   const queryClient = useQueryClient();
   const { reset, logout } = useAuthStore();
@@ -34,8 +36,9 @@ export const OauthCallback = ({
   );
 
   useEffect(() => {
-    if (isAccessDenied) {
-      // 사용자가 소셜 연동 권한 동의 창에서 '취소'를 누를 경우 처리
+    if (hasOAuthError) {
+      sessionStorage.setItem('authError', OAUTH_ERROR_MESSAGE);
+      sessionStorage.removeItem('authCode');
       router.replace('/login');
       return;
     }
@@ -117,18 +120,18 @@ export const OauthCallback = ({
     router,
     provider,
     intent,
-    isAccessDenied,
+    hasOAuthError,
     reset,
     queryClient,
     logout,
   ]);
 
-  if (isAccessDenied) {
+  if (hasOAuthError) {
     return (
       <div className="flex min-h-[calc(100vh-200px)] items-center justify-center">
         <StateMessage
           imageSrc="/character_sad.svg"
-          title={`${provider === 'google' ? '구글' : '카카오'} 로그인이 취소되었습니다.`}
+          title={OAUTH_ERROR_MESSAGE}
           description="로그인 페이지로 이동합니다."
         />
       </div>
