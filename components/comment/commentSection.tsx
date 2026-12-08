@@ -38,7 +38,7 @@ export default function CommentSection({ postId }: CommentSectionProps) {
       <div
         className={cn(
           'relative min-h-[30vh]',
-          !isAuthenticated && 'overflow-hidden'
+          !isAuthenticated && 'max-h-96 overflow-hidden'
         )}
       >
         {/* 댓글 목록 */}
