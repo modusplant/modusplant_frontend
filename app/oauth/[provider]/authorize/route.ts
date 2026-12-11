@@ -42,7 +42,7 @@ export async function GET(
   );
   url.searchParams.set('response_type', 'code');
   url.searchParams.set('state', state);
-  if (!isKakao) url.searchParams.set('scope', 'email profile');
+  if (!isKakao) url.searchParams.set('scope', 'openid email profile');
 
   return NextResponse.redirect(url, {
     headers: { 'Cache-Control': 'no-store' },
