@@ -72,17 +72,22 @@ async function refreshAccessToken(): Promise<string> {
   }
 }
 
+function clearAuthCookies() {
+  deleteCookie(ACCESS_TOKEN_COOKIE_NAME, { path: '/' });
+  deleteCookie('rememberMe', { path: '/' });
+}
+
 export const clientApiInstance = createApi({
   baseUrl: BASE_URL,
   includeCredentials: true,
   getAccessToken: () => getCookie(ACCESS_TOKEN_COOKIE_NAME),
+  onMemberStateDenied: clearAuthCookies,
   onUnauthorized: async () => {
     try {
       await refreshAccessToken();
       return { action: 'retry' } as const;
     } catch {
-      deleteCookie(ACCESS_TOKEN_COOKIE_NAME, { path: '/' });
-      deleteCookie('rememberMe', { path: '/' });
+      clearAuthCookies();
       return { action: 'fail' } as const;
     }
   },
