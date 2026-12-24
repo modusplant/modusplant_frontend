@@ -1,3 +1,4 @@
+import { MEMBER_STATE_ERROR_CODES } from '@/lib/constants/auth';
 import { ApiResponseSchema } from '@/lib/schemas/apiResponse';
 import { ApiResponse, ApiError } from '../../types/common';
 import z from 'zod';
@@ -23,6 +24,7 @@ export type UnauthorizedResult =
 interface CreateApiOptions {
   baseUrl: string;
   includeCredentials?: boolean;
+  onMemberStateDenied?: () => void | Promise<void>;
   getAccessToken?: () => string | null | Promise<string | null>;
   /**
    * 401 처리 훅. "retry"를 반환하면 한 번 재시도합니다.
@@ -102,6 +104,15 @@ async function requestCore<T = unknown>(
         }
       }
       throw new ApiError(401, 'authentication_required', '다시 로그인해주세요');
+    }
+
+    if (
+      !skipAuth &&
+      data.status === 403 &&
+      MEMBER_STATE_ERROR_CODES.includes(data.code)
+    ) {
+      await opts.onMemberStateDenied?.();
+      throw new ApiError(data.status, data.code, data.message);
     }
 
     if (data.status >= 400) {
