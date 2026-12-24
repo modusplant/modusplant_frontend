@@ -90,10 +90,23 @@ async function refreshAccessToken(): Promise<string> {
   }
 }
 
+async function clearAuthCookies() {
+  await deleteCookie(ACCESS_TOKEN_COOKIE_NAME);
+  await deleteCookie('rememberMe');
+}
+
 export const serverApiInstance = createApi({
   baseUrl: BASE_URL || '',
   includeCredentials: false,
   getAccessToken: async () => await getCookie(ACCESS_TOKEN_COOKIE_NAME),
+  onMemberStateDenied: async () => {
+    try {
+      await clearAuthCookies();
+    } catch (error) {
+      // 서버 컴포넌트 렌더링 중에는 쿠키를 삭제할 수 없습니다.
+      console.warn('[ServerApi] 회원 상태에 따른 인증 쿠키 삭제 실패', error);
+    }
+  },
   onUnauthorized: async () => {
     try {
       const newAccessToken = await refreshAccessToken();
@@ -101,8 +114,7 @@ export const serverApiInstance = createApi({
     } catch {
       // 여기 도달하는 경우는 refreshToken 자체가 만료/무효라서
       // 백엔드가 갱신을 거부한 경우다 (쿠키 쓰기 실패는 위에서 이미 흡수됨).
-      await deleteCookie(ACCESS_TOKEN_COOKIE_NAME);
-      await deleteCookie('rememberMe');
+      await clearAuthCookies();
       return { action: 'fail' } as const;
     }
   },
