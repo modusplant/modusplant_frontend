@@ -50,11 +50,17 @@ dependency-graph*.svg
 .vscode
 /docs
 
-# codex
+# ai agent
+.agents/
+.claude/
+.codex/
 AGENTS.md
+AGENTS.override.md
 CLAUDE.md
+CLAUDE.local.md
 
 # mcp
+.mcp.json
 .playwright-mcp/
 
 .eslintcache
