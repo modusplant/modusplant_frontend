@@ -72,6 +72,7 @@ export default function CommentItem({
   };
 
   const handleUpdateModeActive = () => {
+    setUpdatingComment(initialContent);
     setIsUpdateMode(true);
   };
 
