@@ -39,6 +39,7 @@ export default function CommentItem({
     content: initialContent,
     createdAt,
     isDeleted,
+    isWithdrawn,
     isLiked: initialIsLiked,
     likeCount: initialLikeCount,
     nickname,
@@ -139,6 +140,7 @@ export default function CommentItem({
               createdAt={createdAt}
               editedAt={editedAt}
               likeCount={likeCount}
+              isWithdrawn={isWithdrawn}
               isLiked={isLiked}
               isLiking={isLiking}
               onLike={handleLike}

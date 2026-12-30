@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils/tailwindHelper';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Triangle } from 'lucide-react';
 import { type HTMLAttributes } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import z from 'zod';
 
 export const signoutSchema = z.object({
@@ -71,7 +71,7 @@ export const SignoutForm = ({
     handleSubmit,
     register,
     setValue,
-    watch,
+    control,
     formState: { isValid },
   } = useForm<SignoutFormValues>({
     resolver: zodResolver(signoutSchema),
@@ -81,6 +81,11 @@ export const SignoutForm = ({
       opinion: savedFormValues?.opinion,
       agreeCheck: savedFormValues?.agreeCheck,
     },
+  });
+
+  const [reason, agreeCheck] = useWatch({
+    control,
+    name: ['reason', 'agreeCheck'],
   });
 
   const { close, isOpen, toggle } = useDropdownState();
@@ -123,9 +128,8 @@ export const SignoutForm = ({
                 className="justify-between rounded-lg px-4.5 py-3.5"
               >
                 <p>
-                  {SIGNOUT_REASON_OPTIONS.find(
-                    ({ value }) => watch('reason') === value
-                  )?.label ?? '탈퇴 사유를 선택해주세요'}
+                  {SIGNOUT_REASON_OPTIONS.find(({ value }) => reason === value)
+                    ?.label ?? '탈퇴 사유를 선택해주세요'}
                 </p>
                 <Triangle
                   fill="#ADADAD"
@@ -162,7 +166,7 @@ export const SignoutForm = ({
             <Checkbox
               {...register('agreeCheck')}
               id="agreeCheck"
-              checked={watch('agreeCheck') ?? false}
+              checked={agreeCheck ?? false}
             />
             <label className="typo-semibold14 text-[15px]">
               안내사항을 모두 확인하였으며, 이에 동의합니다.
@@ -171,7 +175,7 @@ export const SignoutForm = ({
           <div>
             <Button
               variant="point"
-              disabled={!isValid || !watch('reason') || isLoading}
+              disabled={!isValid || !reason || isLoading}
               fullWidth
               className="bg-system-alert disabled:bg-neutral-80 hover:bg-#D32F2F typo-semibold14 h-13 rounded-lg text-[16px]"
               type="submit"

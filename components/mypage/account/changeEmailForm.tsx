@@ -1,6 +1,6 @@
 'use client';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useQueryClient } from '@tanstack/react-query';
@@ -35,7 +35,8 @@ export default function ChangeEmailForm() {
 
   const {
     register,
-    watch,
+    control,
+    getValues,
     trigger,
     setError,
     formState: { errors, isSubmitting },
@@ -43,7 +44,7 @@ export default function ChangeEmailForm() {
     resolver: zodResolver(changeEmailSchema),
   });
   const queryClient = useQueryClient();
-  const watchedNewEmail = watch('newEmail');
+  const watchedNewEmail = useWatch({ control, name: 'newEmail' });
 
   const {
     isCodeSent,
@@ -54,7 +55,10 @@ export default function ChangeEmailForm() {
     handleRequestVerification,
     handleResendVerification,
     handleVerifyCode,
-  } = useEmailVerification({ trigger, watch });
+  } = useEmailVerification({
+    validateVerificationCode: () => trigger('verificationCode'),
+    getVerificationCode: () => getValues('verificationCode'),
+  });
 
   // 버튼 클릭 핸들러
   const handleButtonClick = async () => {

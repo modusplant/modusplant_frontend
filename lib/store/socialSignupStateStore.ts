@@ -5,7 +5,7 @@ import { AuthProviderParam } from '../constants/oauth';
 interface OAuthState {
   signupData: {
     email: string;
-    nickname: string;
+    nickname?: string;
     type: 'NEED_SIGNUP' | 'NEED_LINK';
     provider: AuthProviderParam;
   } | null;

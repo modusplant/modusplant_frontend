@@ -13,6 +13,7 @@ const baseComment: Comment = {
   createdAt: '2025-03-20T10:00:00',
   editedAt: null,
   isDeleted: false,
+  isWithdrawn: false,
   isLiked: false,
   profileImagePath: undefined,
   children: [],
@@ -30,6 +31,7 @@ const commentWithReplies: Comment = {
       createdAt: '2025-03-20T11:00:00',
       editedAt: null,
       isDeleted: false,
+      isWithdrawn: false,
       isLiked: true,
       profileImagePath: undefined,
       children: [],
@@ -146,6 +148,16 @@ export const Updated: Story = {
 export const WithReplies: Story = {
   args: {
     comment: commentWithReplies,
+  },
+};
+
+export const Withdrawn: Story = {
+  args: {
+    comment: {
+      ...baseComment,
+      nickname: '탈퇴한 사용자',
+      isWithdrawn: true,
+    },
   },
 };
 

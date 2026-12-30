@@ -9,7 +9,7 @@ export function useSnackbarAnimation(
   useEffect(() => {
     if (isVisible) {
       // 나타나는 애니메이션
-      setIsAnimating(true);
+      const frame = requestAnimationFrame(() => setIsAnimating(true));
 
       // 3초 후 사라지는 애니메이션 시작
       const hideTimer = setTimeout(() => {
@@ -22,6 +22,7 @@ export function useSnackbarAnimation(
       }, 3300);
 
       return () => {
+        cancelAnimationFrame(frame);
         clearTimeout(hideTimer);
         clearTimeout(removeTimer);
       };

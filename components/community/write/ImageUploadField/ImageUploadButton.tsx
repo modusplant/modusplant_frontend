@@ -2,6 +2,7 @@
 
 import { Image as ImageIcon } from 'lucide-react';
 import { useRef } from 'react';
+import { ALLOWED_MIME_TYPES } from '@/lib/constants/write';
 
 interface ImageUploadButtonProps {
   handleChange: (e: FileList) => void;
@@ -15,7 +16,7 @@ const ImageUploadButton = ({ handleChange }: ImageUploadButtonProps) => {
       <input
         ref={ref}
         type="file"
-        accept="image/jpeg,image/png,image/jpg"
+        accept={ALLOWED_MIME_TYPES.join(',')}
         onChange={(e) => {
           const files = e.target.files;
           if (files) handleChange(files);

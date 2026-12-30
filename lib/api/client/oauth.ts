@@ -8,7 +8,7 @@ import { AuthProviderParam } from '@/lib/constants/oauth';
 
 type SocialLoginResponse =
   | { type: 'LOGIN'; accessToken: string }
-  | { type: 'NEED_SIGNUP'; email: string; nickname: string }
+  | { type: 'NEED_SIGNUP'; email: string; nickname?: string }
   | { type: 'NEED_LINK'; email: string; nickname: string };
 
 interface SocialSignupRequest {

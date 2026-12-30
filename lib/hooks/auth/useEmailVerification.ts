@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { EmailVerificationState } from '@/lib/types/auth';
+import { ApiError } from '@/lib/types/common';
 import { authApi } from '@/lib/api/client/auth';
 import { showModal } from '@/lib/store/modalStore';
 import { useRouter } from 'next/navigation';
@@ -9,13 +10,15 @@ import { useRouter } from 'next/navigation';
 const DEFAULT_EXPIRES_IN = 300; // 5분 = 300초
 
 interface UseEmailVerificationProps {
-  trigger?: (field: any) => Promise<boolean>;
-  watch?: (field: any) => any;
+  validateEmail?: () => Promise<boolean>;
+  validateVerificationCode?: () => Promise<boolean>;
+  getVerificationCode?: () => string;
 }
 
 export const useEmailVerification = ({
-  trigger,
-  watch,
+  validateEmail,
+  validateVerificationCode,
+  getVerificationCode,
 }: UseEmailVerificationProps = {}) => {
   const router = useRouter();
 
@@ -96,10 +99,12 @@ export const useEmailVerification = ({
           message: response.message || '인증코드 재발송에 실패했습니다.',
         };
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       return {
         success: false,
-        message: error.message || '인증코드 재발송에 실패했습니다.',
+        message:
+          (error instanceof Error && error.message) ||
+          '인증코드 재발송에 실패했습니다.',
       };
     }
   }, []);
@@ -138,10 +143,12 @@ export const useEmailVerification = ({
             message: response.message || '인증코드가 일치하지 않습니다.',
           };
         }
-      } catch (error: any) {
+      } catch (error: unknown) {
         return {
           success: false,
-          message: error.message || '인증 확인에 실패했습니다.',
+          message:
+            (error instanceof Error && error.message) ||
+            '인증 확인에 실패했습니다.',
         };
       } finally {
         setIsVerifyLoading(false);
@@ -172,9 +179,8 @@ export const useEmailVerification = ({
     async (email: string) => {
       setDuplicateEmailError(null); // 재요청 시 초기화
 
-      // trigger가 제공된 경우에만 유효성 검사
-      if (trigger) {
-        const emailValid = await trigger('email');
+      if (validateEmail) {
+        const emailValid = await validateEmail();
         if (!emailValid) return { success: false, message: '' };
       }
 
@@ -187,8 +193,8 @@ export const useEmailVerification = ({
           description: result.message,
         });
         return result;
-      } catch (error: any) {
-        if (error.status === 409) {
+      } catch (error: unknown) {
+        if (error instanceof ApiError && error.status === 409) {
           if (error.code === 'already_registered_basic_email') {
             setDuplicateEmailError('이미 사용 중인 이메일입니다.');
           } else {
@@ -207,14 +213,16 @@ export const useEmailVerification = ({
         } else {
           showModal({
             type: 'snackbar',
-            description: error.message || '인증 메일 발송에 실패했습니다.',
+            description:
+              (error instanceof Error && error.message) ||
+              '인증 메일 발송에 실패했습니다.',
           });
         }
       } finally {
         setIsRequestLoading(false);
       }
     },
-    [trigger, requestVerification, router]
+    [validateEmail, requestVerification, router]
   );
 
   // 재요청 핸들러
@@ -238,12 +246,11 @@ export const useEmailVerification = ({
   // 인증코드 확인 핸들러
   const handleVerifyCode = useCallback(
     async (email: string) => {
-      // trigger와 watch가 제공된 경우에만 유효성 검사
-      if (trigger && watch) {
-        const codeValid = await trigger('verificationCode');
+      if (validateVerificationCode && getVerificationCode) {
+        const codeValid = await validateVerificationCode();
         if (!codeValid) return { success: false, message: '' };
 
-        const verificationCode = watch('verificationCode');
+        const verificationCode = getVerificationCode();
         const result = await verifyCode(email, verificationCode);
         showModal({
           type: 'snackbar',
@@ -254,7 +261,7 @@ export const useEmailVerification = ({
 
       return { success: false, message: '폼 검증 함수가 제공되지 않았습니다.' };
     },
-    [trigger, watch, verifyCode]
+    [validateVerificationCode, getVerificationCode, verifyCode]
   );
 
   return {

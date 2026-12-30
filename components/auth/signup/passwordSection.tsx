@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { cn } from '@/lib/utils/tailwindHelper';
 import { Input } from '@/components/_common/input';
 import { PasswordSectionProps } from '@/lib/types/auth';
@@ -13,24 +13,14 @@ export default function PasswordSection({
 }: PasswordSectionProps) {
   // shortcut: setPasswordError가 호출된 적 없어 passwordError는 항상 '' — 에러 표시 로직 미구현, 비밀번호 검증 UX 작업 시 연결 필요
   const [passwordError] = useState<string>('');
-  const [confirmError, setConfirmError] = useState<string>('');
 
   const password = watch?.('password') || '';
   const passwordConfirm = watch?.('passwordConfirm') || '';
 
-  // 비밀번호 확인 실시간 검증
-  useEffect(() => {
-    if (!passwordConfirm) {
-      setConfirmError('');
-      return;
-    }
-
-    if (password !== passwordConfirm) {
-      setConfirmError('비밀번호가 서로 일치하지 않습니다');
-    } else {
-      setConfirmError('');
-    }
-  }, [password, passwordConfirm]);
+  const confirmError =
+    passwordConfirm && password !== passwordConfirm
+      ? '비밀번호가 서로 일치하지 않습니다'
+      : '';
 
   return (
     <div className={cn('space-y-2', className)}>

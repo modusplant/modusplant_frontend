@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils/tailwindHelper';
 
 export interface CheckboxProps extends Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
-  'type'
+  'type' | 'size'
 > {
   label?: string;
   helperText?: string;
@@ -16,7 +16,6 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
       className,
       label,
       helperText,
-      size = 'md',
       variant = 'default',
       checked,
       defaultChecked,

@@ -1,6 +1,6 @@
 export interface Notification {
   notificationId: string;
-  actorId: string;
+  actorId: string | null;
   actorNickname: string;
   action:
     | 'POST_LIKED'

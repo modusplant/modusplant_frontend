@@ -1,6 +1,6 @@
 'use client';
 
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useAuthStore } from '@/lib/store/authStore';
 import { loginSchema, LoginFormValues } from '@/lib/constants/schema';
@@ -25,7 +25,7 @@ export default function LoginForm({ className }: LoginFormProps) {
     register,
     handleSubmit,
     formState: { errors },
-    watch,
+    control,
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -34,6 +34,7 @@ export default function LoginForm({ className }: LoginFormProps) {
       rememberMe: true,
     },
   });
+  const rememberMe = useWatch({ control, name: 'rememberMe' });
 
   return (
     <form onSubmit={handleSubmit(handleLogin)} className={className}>
@@ -53,7 +54,7 @@ export default function LoginForm({ className }: LoginFormProps) {
 
           <LoginFormRememberMeHint
             rememberMeRegister={register('rememberMe')}
-            rememberMeValue={watch('rememberMe')}
+            rememberMeValue={rememberMe}
             loginAttempts={loginAttempts}
           />
         </div>

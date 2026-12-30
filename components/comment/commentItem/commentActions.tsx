@@ -8,6 +8,7 @@ interface CommentActionsProps {
   createdAt: string;
   editedAt: string | null;
   likeCount: number;
+  isWithdrawn: boolean;
   isLiked: boolean;
   isLiking: boolean;
   onLike: () => void;
@@ -21,6 +22,7 @@ export default function CommentActions({
   createdAt,
   editedAt,
   likeCount,
+  isWithdrawn,
   isLiked,
   isLiking,
   onLike,
@@ -56,13 +58,15 @@ export default function CommentActions({
           <span>{likeCount}</span>
         </button>
 
-        <button
-          onClick={onReplyClick}
-          className="text-neutral-60 hover:text-primary-50 flex items-center gap-1 transition-colors"
-        >
-          <MessageSquare className="h-4 w-4" />
-          답글 쓰기
-        </button>
+        {!isWithdrawn && (
+          <button
+            onClick={onReplyClick}
+            className="text-neutral-60 hover:text-primary-50 flex items-center gap-1 transition-colors"
+          >
+            <MessageSquare className="h-4 w-4" />
+            답글 쓰기
+          </button>
+        )}
       </div>
       {isUpdateMode && (
         <div className="flex justify-end gap-2 pr-10">

@@ -14,7 +14,7 @@ type DropdownItems = NonNullable<ComponentProps<typeof Dropdown>['items']>;
 
 interface PostActionsProps {
   postId: string;
-  authorId: string;
+  authorId: string | null;
   initialLikeCount?: number;
   initialIsLiked?: boolean;
   initialIsBookmarked?: boolean;

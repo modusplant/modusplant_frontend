@@ -63,7 +63,7 @@ export interface PostData {
  * 게시글 상세 타입 (API 응답)
  */
 export interface PostDetail extends PostData {
-  authorId: string;
+  authorId: string | null;
   authorImageUrl: string | null;
   viewCount: number;
   isPublished: boolean;
@@ -80,7 +80,7 @@ export interface PostEditData extends Omit<
 > {
   primaryCategoryId: string;
   secondaryCategoryId: string;
-  authorId: string;
+  authorId: string | null;
   thumbnailFilename: string;
   isPublished: boolean;
   editedAt: string;

@@ -34,17 +34,16 @@ export async function generateMetadata({ params }: PostPageProps) {
 export default async function PostPage({ params }: PostPageProps) {
   const { id } = await params;
 
+  let response;
   try {
-    // 서버에서 초기 게시글 데이터 fetch
-    const response = await serverPostApi.getPostDetail(id);
-
-    if (!response.data || response.status !== 200) {
-      notFound();
-    }
-
-    // TODO: Error: Avoid constructing JSX within try/catch 해결하기
-    return <PostDetail postId={id} initialData={response.data} />;
+    response = await serverPostApi.getPostDetail(id);
   } catch {
     notFound();
   }
+
+  if (!response.data || response.status !== 200) {
+    notFound();
+  }
+
+  return <PostDetail postId={id} initialData={response.data} />;
 }

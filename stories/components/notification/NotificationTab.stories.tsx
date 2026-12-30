@@ -49,7 +49,8 @@ export const Default: Story = {
   },
 };
 
-export const 알림없음: Story = {
+export const ReadAllDisabled: Story = {
+  name: '알림없음',
   args: {
     shouldReadAllDisabled: true,
   },

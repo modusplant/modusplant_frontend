@@ -28,7 +28,11 @@ export default function EmailSection({
     isVerifyLoading,
     isRequestLoading,
     duplicateEmailError,
-  } = useEmailVerification({ trigger, watch });
+  } = useEmailVerification({
+    validateEmail: () => trigger('email'),
+    validateVerificationCode: () => trigger('verificationCode'),
+    getVerificationCode: () => watch('verificationCode'),
+  });
 
   const handleVerify = async () => {
     const result = await handleVerifyCode(watchedEmail);
